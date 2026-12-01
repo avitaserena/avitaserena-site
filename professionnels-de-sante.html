@@ -227,7 +227,7 @@ a{color:inherit;text-decoration:none}
 </div>
 <section class="hero">
   <div class="hero-eyebrow">Réseau médical · Professionnels de santé</div>
-  <h1>Vous êtes médecin, sage-femme,<br>diététicien·ne ou <em>professionnel·le de santé</em> ?</h1>
+  <h1>Vous êtes <em>professionnel·le de santé</em> ?</h1>
   <p class="hero-sub">Cette page vous est destinée. Elle explique ma posture, mon périmètre d'intervention et la manière dont je travaille en lien avec vous si vous envisagez d'orienter une patiente vers mon accompagnement. Je suis installée à Porto-Vecchio et j'accompagne en visio ou par téléphone.</p>
 </section>
 
@@ -372,13 +372,17 @@ a{color:inherit;text-decoration:none}
   </div>
   <form id="proForm" class="reveal" style="max-width:520px;margin:44px auto 0;text-align:left;position:relative;z-index:1" novalidate>
     <label style="display:block;font-size:14px;color:var(--gris);margin-bottom:6px" for="pf-nom">Votre nom</label>
-    <input id="pf-nom" type="text" autocomplete="name" style="width:100%;padding:13px 16px;border:1px solid var(--taupe);border-radius:12px;font:inherit;font-size:16px;margin-bottom:16px;background:#fff">
+    <input id="pf-nom" type="text" autocomplete="name" required style="width:100%;padding:13px 16px;border:1px solid var(--taupe);border-radius:12px;font:inherit;font-size:16px;margin-bottom:16px;background:#fff">
     <label style="display:block;font-size:14px;color:var(--gris);margin-bottom:6px" for="pf-prof">Votre profession</label>
-    <input id="pf-prof" type="text" style="width:100%;padding:13px 16px;border:1px solid var(--taupe);border-radius:12px;font:inherit;font-size:16px;margin-bottom:16px;background:#fff">
+    <input id="pf-prof" type="text" required style="width:100%;padding:13px 16px;border:1px solid var(--taupe);border-radius:12px;font:inherit;font-size:16px;margin-bottom:16px;background:#fff">
+    <label style="display:block;font-size:14px;color:var(--gris);margin-bottom:6px" for="pf-mail">Votre adresse e-mail</label>
+    <input id="pf-mail" type="email" autocomplete="email" required style="width:100%;padding:13px 16px;border:1px solid var(--taupe);border-radius:12px;font:inherit;font-size:16px;margin-bottom:16px;background:#fff">
     <label style="display:block;font-size:14px;color:var(--gris);margin-bottom:6px" for="pf-msg">Votre message</label>
-    <textarea id="pf-msg" rows="5" style="width:100%;padding:13px 16px;border:1px solid var(--taupe);border-radius:12px;font:inherit;font-size:16px;margin-bottom:8px;background:#fff"></textarea>
-    <p style="font-size:14px;color:var(--gris);line-height:1.6;margin-bottom:16px">N'indiquez aucune information identifiante sur une patiente dans ce message. Le formulaire ouvre votre messagerie avec le message prêt à envoyer.</p>
-    <button type="submit" class="btn-primary" style="border:none;cursor:pointer;font-family:inherit">Préparer mon message →</button>
+    <textarea id="pf-msg" rows="5" required style="width:100%;padding:13px 16px;border:1px solid var(--taupe);border-radius:12px;font:inherit;font-size:16px;margin-bottom:8px;background:#fff"></textarea>
+    <input id="pf-web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+    <p style="font-size:14px;color:var(--gris);line-height:1.6;margin-bottom:16px">N'indiquez aucune information identifiante sur une patiente dans ce message. Vos données servent uniquement à vous répondre.</p>
+    <button type="submit" id="pf-btn" class="btn-primary" style="border:none;cursor:pointer;font-family:inherit">Envoyer mon message →</button>
+    <p id="pf-status" role="status" style="font-size:16px;line-height:1.6;margin-top:16px;color:var(--ardoise)"></p>
   </form>
 </section>
 
@@ -426,9 +430,13 @@ a{color:inherit;text-decoration:none}
 
 <script>
 document.getElementById('proForm').addEventListener('submit',function(e){e.preventDefault();
-var n=document.getElementById('pf-nom').value.trim(),pr=document.getElementById('pf-prof').value.trim(),m=document.getElementById('pf-msg').value.trim();
-var body='Bonjour Madame Castelli,\n\n'+m+'\n\n'+n+(pr?'\n'+pr:'');
-location.href='mailto:sabrina@avitaserena.com?subject='+encodeURIComponent("Recommandation d'une patiente")+'&body='+encodeURIComponent(body);});
+var f=function(i){return document.getElementById(i).value.trim()},st=document.getElementById('pf-status'),bt=document.getElementById('pf-btn');
+var d={nom:f('pf-nom'),profession:f('pf-prof'),email:f('pf-mail'),message:f('pf-msg'),website:f('pf-web')};
+if(!d.nom||!d.profession||!d.message||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){st.textContent="Merci de renseigner tous les champs avec une adresse e-mail valide.";return;}
+bt.disabled=true;st.textContent="Envoi en cours…";
+fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){
+if(j.ok){st.textContent="Merci, votre message est bien parti. Je vous réponds sous 24h.";document.getElementById('proForm').reset();}
+else{throw 0}}).catch(function(){st.innerHTML="Le message n'a pas pu partir. Vous pouvez m'écrire directement à <a href=\"mailto:sabrina@avitaserena.com\" style=\"text-decoration:underline\">sabrina@avitaserena.com</a>.";}).then(function(){bt.disabled=false});});
 var revealObs = new IntersectionObserver(function(entries) {
   entries.forEach(function(e) { if(e.isIntersecting) e.target.classList.add('visible'); });
 }, {threshold:0.1});
