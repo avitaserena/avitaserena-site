@@ -3289,6 +3289,11 @@ function recStop(){ recLaunch('Arrêter l’enregistrement'); recSetState('done'
             <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> Veoza / Lynkuet (bouffées de chaleur)</button>
             <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> Androcur / cyprotérone (risque de méningiome)</button>
             <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> GLP-1 (Ozempic, Wegovy, Mounjaro)</button>
+            <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> IPP (oméprazole, pantoprazole, ésoméprazole)</button>
+            <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> Antidiabétiques (insuline, metformine, sulfamides…)</button>
+            <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> Lithium / antipsychotique / thymorégulateur</button>
+            <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> Traitement anticancéreux en cours (chimiothérapie, radiothérapie, hormonothérapie)</button>
+            <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> Immunosuppresseur / biothérapie / corticoïdes au long cours</button>
             <button class="chip" onclick="toggleChip(this)"><span class="ck">✓</span> Aucun de ces traitements</button>
           </div>
           <div class="funnel-collapse-toggle" onclick="toggleCollapseGroup('ctx-pas-pilule')">↺ Afficher quand même « Pilule ou THM » (à cocher aussi pour un traitement hormonal de la ménopause, une crème vaginale hormonale ou de la progestérone)</div>
@@ -5235,6 +5240,7 @@ function afficherBandeauDossier(row, historique) {
     const el = document.getElementById(elId);
     if (el && !el.value && snap[key]) el.value = snap[key];
   });
+  window._anticoagTypeInitial = snap.anticoag_type || '';
   if (snap.traitements_vigilance) {
     document.querySelectorAll('#cons-secu-traitements-group .chip').forEach(c => {
       const txt = c.textContent.replace('✓','').trim();
@@ -7078,6 +7084,8 @@ function collectData() {
   d.secuCancer = document.getElementById('secu-cancer')?.value || '';
   d.traitementsVigilance = [...document.querySelectorAll('#cons-secu-traitements-group .chip.on')].map(c => c.textContent.replace('✓','').trim()).join(', ');
   d.allergiesAlim = [...document.querySelectorAll('#cons-allergies-group .chip.on')].map(c => c.textContent.replace('✓','').trim()).join(', ');
+  // 01/12/2026 : type d'anticoagulant (AVK / DOAC…) saisi en consultation, reporté tel quel tant que la case « Anticoagulants » reste cochée
+  d.anticoagType = /Anticoagulants/.test(d.traitementsVigilance) ? (window._anticoagTypeInitial || '') : '';
   // FAILLE CORRIGÉE (04/09/2026, audit pré-lancement) — mêmes 5 champs que ceux ajoutés au générateur.
   d.secuEpilepsie = document.getElementById('secu-epilepsie')?.value || '';
   d.secuAsthme = document.getElementById('secu-asthme')?.value || '';
@@ -7534,6 +7542,7 @@ function finalise() {
     secu_cancer: d.secuCancer,
     traitements_vigilance: d.traitementsVigilance,
     allergies_alim: d.allergiesAlim,
+    anticoag_type: d.anticoagType,
     // FAILLE CORRIGÉE (04/09/2026, audit pré-lancement) — mêmes 5 champs que ceux ajoutés au générateur.
     secu_epilepsie: d.secuEpilepsie,
     secu_asthme: d.secuAsthme,
